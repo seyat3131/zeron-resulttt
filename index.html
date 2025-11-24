@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZERON ORGANİZASYON - Canlı Puan Tablosu</title>
+    <style>
+        /* Genel Tema ve Yapı */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e; /* Koyu Lacivert */
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Başlık Alanı */
+        header {
+            background-color: #0f0f20; 
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e94560; 
+        }
+
+        #title {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px #e94560; 
+        }
+
+        #datetime {
+            font-size: 1.2em;
+            color: #f1f1f1;
+            font-weight: 500;
+        }
+
+        /* Tablo Alanı */
+        main {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            flex-grow: 1;
+        }
+
+        .score-container {
+            width: 100%;
+            max-width: 1000px;
+            background-color: #24243e;
+            border: 1px solid #e94560;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #4a4a6e;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: default;
+        }
+
+        th {
+            background-color: #0f0f20;
+            color: #e94560; 
+            font-size: 1.1em;
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #2e2e4f;
+        }
+
+        tr:hover {
+            background-color: #3f3f6e;
+        }
+        
+        /* Rank ve Total Stilleri */
+        td:nth-child(1) { font-weight: bold; width: 10%; color: #e94560; } 
+        td:nth-child(3) { font-weight: bold; width: 20%; color: #4CAF50; } 
+        
+        /* TEAM NAME büyük harf ve biraz daha kalın */
+        td:nth-child(2) {
+            text-transform: uppercase;
+            font-weight: 600; 
+            width: 70%;
+        }
+
+        /* Yönetici Modu Aktifken Hücre Stili */
+        .admin-mode td {
+            cursor: pointer !important;
+            border: 1px dashed #ffffff;
+        }
+        
+        /* Yönetici modunda input stili */
+        .admin-mode input {
+            width: 100%; 
+            box-sizing: border-box; 
+            border: none; 
+            background-color: #4a4a6e; 
+            color: white; 
+            padding: 5px; 
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        /* --- Alt Bilgi (Footer) --- */
+        footer {
+            background-color: #0f0f20;
+            color: #f1f1f1;
+            padding: 15px;
+            text-align: center;
+            border-top: 2px solid #e94560; 
+            margin-top: auto; 
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        footer a {
+            color: #e94560;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        
+        footer a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        /* --- Gizli Yönetici Paneli --- */
+        #admin-panel-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding-bottom: 20px;
+            display: none; /* Gizli */
+        }
+
+        #admin-panel {
+            background-color: #3f3f6e; 
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: 1px solid #e94560;
+            width: 100%;
+            max-width: 1000px;
+            box-sizing: border-box;
+            text-align: left;
+        }
+        
+        #save-button {
+            background-color: #4CAF50; 
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        #save-button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="title">ZERON ORGANİZASYON</div>
+        <div id="datetime">Canlı Türkiye Saati Yükleniyor...</div>
+    </header>
+
+    <main>
+        <div class="score-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>RANK</th>
+                        <th>TEAM NAME</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="score-table-body">
+                    <!-- Tablo satırları buraya JavaScript ile eklenecek -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+    
+    <!-- YÖNETİCİ PANELİ KONTEYNERİ - İLK AÇILIŞTA GİZLİ -->
+    <div id="admin-panel-container">
+        <div id="admin-panel">
+            <h3>⚙️ Yönetici Ayarları Paneli</h3>
+            <p>Hücrelere tıklayarak düzenleme yapın. Düzenlemelerin **kalıcı** olması ve herkeste görünmesi için **KAYDET** butonuna basmayı unutmayın. 🔥</p>
+            <button id="save-button">DEĞİŞİKLİKLERİ KAYDET ve YAYINLA</button>
+        </div>
+    </div>
+    
+    <!-- KALICI ALT BİLGİ (FOOTER) -->
+    <footer>
+        Scrim maçlarımıza katılmak istiyorsanız tıkla: 
+        <a href="https://www.instagram.com/channel/AbZQkLlACS31g8OC/" target="_blank">
+            https://www.instagram.com/channel/AbZQkLlACS31g8OC/
+        </a>
+    </footer>
+
+    <script type="module">
+        // Firebase Modüllerini İçe Aktar
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.1.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/9.1.0/firebase-database.js";
+
+        // --- YENİ Firebase Yapılandırması (result-zeron-1ef19) ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAm_0sdEGsoFWOblC8E4as-DxeOzUoja_A",
+            authDomain: "result-zeron-1ef19.firebaseapp.com",
+            projectId: "result-zeron-1ef19",
+            storageBucket: "result-zeron-1ef19.firebasestorage.app",
+            messagingSenderId: "415749020292",
+            appId: "1:415749020292:web:1ce0f32570ba6b11d5c0d1",
+            measurementId: "G-G20MDZVF2P"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const teamsRef = ref(database, 'teams');
+
+        // --- Sabitler ve Elementler ---
+        const TEAM_COUNT = 25; 
+        const CLICK_THRESHOLD = 20; 
+        const ADMIN_KEY = 'zeron_admin_mode'; 
+        const datetimeElement = document.getElementById('datetime');
+        const tableBody = document.getElementById('score-table-body');
+        const adminPanelContainer = document.getElementById('admin-panel-container');
+        const saveButton = document.getElementById('save-button');
+        
+        let clickCount = 0;
+        let currentData = []; // Geçici veriyi Kaydet butonuna kadar bellekte tutan değişken
+
+        // --- 1. Türkiye Saati ve Tarihi ---
+        function updateDateTime() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const trTime = new Date(utc + (3600000 * 3)); 
+
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const trDateTime = trTime.toLocaleString('tr-TR', options).replace(',', '');
+            datetimeElement.textContent = trDateTime;
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        // --- 2. Yönetici Modu (Gizli) ve Kaydetme ---
+        function isAdminMode() {
+            return localStorage.getItem(ADMIN_KEY) === 'true';
+        }
+
+        function enableAdminMode() {
+            localStorage.setItem(ADMIN_KEY, 'true');
+            // Panel konteynerini görünür yap
+            adminPanelContainer.style.display = 'flex';
+            // Tabloyu düzenleme modunda yeniden çiz
+            renderTable(currentData);
+        }
+
+        function handleBodyClick() {
+            if (isAdminMode()) {
+                clickCount = 0; 
+                return;
+            }
+            clickCount++;
+            if (clickCount >= CLICK_THRESHOLD) {
+                enableAdminMode();
+                alert("Yönetici Modu Gizlice Açıldı. Sayfanın altındaki paneli kullanabilirsiniz.");
+            }
+        }
+
+        document.body.addEventListener('click', handleBodyClick);
+        if (isAdminMode()) {
+            adminPanelContainer.style.display = 'flex'; 
+        }
+
+        // Kaydet Butonu Olayı (Kalıcılık İşlemi)
+        saveButton.addEventListener('click', () => {
+            if (!isAdminMode()) {
+                alert("Kaydetme işlemi için Yönetici Modu açık olmalıdır.");
+                return;
+            }
+            
+            // Veriyi sırala ve Firebase'e kalıcı olarak kaydet
+            const sortedData = sortData(currentData);
+            saveDataToFirebase(sortedData)
+                .then(() => {
+                    alert("✅ Değişiklikler başarıyla kaydedildi ve yayınlandı!");
+                })
+                .catch((error) => {
+                    alert(`❌ Kayıt sırasında bir hata oluştu! Detay: ${error.message}. LÜTFEN Firebase kurallarınızı kontrol edin.`);
+                });
+        });
+        
+        function saveDataToFirebase(data) {
+            // Firebase'e kaydetme işlemi Promise döndürür
+            return set(teamsRef, data);
+        }
+        
+        function sortData(data) {
+            let sortedData = [...data];
+            
+            // Puanları büyükten küçüğe sırala
+            sortedData.sort((a, b) => (parseInt(b.total) || 0) - (parseInt(a.total) || 0)); 
+
+            // Rank numaralarını güncelle
+            sortedData.forEach((item, index) => {
+                item.rank = `#${(index + 1).toString().padStart(2, '0')}`;
+            });
+            
+            return sortedData;
+        }
+
+        // Firebase'den canlı veri dinleme
+        onValue(teamsRef, (snapshot) => {
+            const firebaseData = snapshot.val();
+            
+            if (!firebaseData || Object.keys(firebaseData).length === 0) {
+                 // Eğer Firebase boşsa, varsayılan 25 takımı oluştur ve kaydet (İlk kalıcılık)
+                 saveDataToFirebase(generateInitialData());
+                 return; 
+            }
+            
+            // Firebase'den gelen veriyi sırala
+            const sortedData = sortData(Object.values(firebaseData));
+            
+            // currentData değişkenini kalıcı veriyle güncelle (Bu, düzenleme için kullanılan veridir)
+            currentData = sortedData; 
+            
+            // Tabloyu çiz
+            renderTable(currentData);
+        }, (error) => {
+            console.error("Firebase'den veri okuma hatası:", error);
+            renderTable(generateInitialData());
+        });
+
+        // --- 3. Tablo Oluşturma ve Yönetici Düzenlemesi ---
+        function generateInitialData() {
+            const data = [];
+            for (let i = 1; i <= TEAM_COUNT; i++) {
+                data.push({
+                    rank: `#${i.toString().padStart(2, '0')}`,
+                    name: `TAKIM ${i}`,
+                    total: '0'
+                });
+            }
+            return data;
+        }
+
+        function renderTable(data) {
+            tableBody.innerHTML = ''; 
+            
+            const displayData = data.length > 0 ? data : generateInitialData();
+
+            const isAdmin = isAdminMode();
+            document.querySelector('.score-container').classList.toggle('admin-mode', isAdmin);
+
+            displayData.forEach((item, index) => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-index', index); 
+                
+                // RANK
+                const rankTd = document.createElement('td');
+                rankTd.textContent = item.rank;
+                tr.appendChild(rankTd);
+
+                // TEAM NAME
+                const nameTd = document.createElement('td');
+                // Kaydedilen veriyi büyük harfle göster
+                nameTd.textContent = item.name.toUpperCase(); 
+                nameTd.setAttribute('data-col', 'name');
+                if (isAdmin) {
+                    nameTd.addEventListener('click', editCell);
+                }
+                tr.appendChild(nameTd);
+
+                // TOTAL
+                const totalTd = document.createElement('td');
+                totalTd.textContent = item.total;
+                totalTd.setAttribute('data-col', 'total');
+                if (isAdmin) {
+                    totalTd.addEventListener('click', editCell);
+                }
+                tr.appendChild(totalTd);
+
+                tableBody.appendChild(tr);
+            });
+        }
+        
+        function editCell(event) {
+            const cell = event.target;
+            const rowIndex = cell.closest('tr').getAttribute('data-index');
+            const dataCol = cell.getAttribute('data-col');
+            const originalValue = cell.textContent;
+
+            if (cell.querySelector('input')) return;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalValue; 
+            
+            cell.textContent = '';
+            cell.appendChild(input);
+            input.focus();
+            cell.removeEventListener('click', editCell); 
+
+            const saveEdit = () => {
+                if (!cell.contains(input)) return; 
+                
+                let newValue = input.value.trim();
+
+                if (dataCol === 'total') {
+                    if (isNaN(parseInt(newValue)) && newValue !== '') {
+                        alert("TOTAL alanı yalnızca sayısal bir değer olabilir.");
+                        cell.textContent = originalValue; 
+                        cell.addEventListener('click', editCell);
+                        return;
+                    }
+                } else if (dataCol === 'name') {
+                    // TEAM NAME girildikten sonra büyük harfe çevir
+                    newValue = newValue.toUpperCase(); 
+                }
+                
+                // Veriyi sadece geçici currentData değişkeninde güncelle
+                currentData[rowIndex][dataCol] = newValue;
+                
+                // Düzenleme bittiğinde input'u kaldır ve görünür değeri ayarla
+                cell.textContent = newValue;
+                cell.addEventListener('click', editCell);
+            };
+            
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    input.removeEventListener('blur', saveEdit); 
+                    saveEdit();
+                }
+            });
+
+            input.addEventListener('blur', saveEdit);
+        }
+
+        // --- Başlangıç ---
+        renderTable(currentData);
+        
+    </script>
+</body>
+</html>
